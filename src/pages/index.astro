@@ -1,0 +1,28 @@
+---
+import {url} from "../url";
+import Base from '../layouts/Base.astro';
+import {getCollection} from 'astro:content';
+import {SITE_DESCRIPTION} from '../consts';
+import DateLabel from '../components/FormattedDate.astro';
+const posts=(await getCollection('blog')).sort((a,b)=>+b.data.pubDate- +a.data.pubDate);
+const cats=['全部',...new Set(posts.map(p=>p.data.category))];
+---
+<Base>
+<section class="hero" style={'--landscape:url('+url("/0.webp")+')'}><div class="wrap"><div class="eyebrow">FIELD NOTES</div><h1>山野之间</h1><p>{SITE_DESCRIPTION}</p>
+<a class="explore" href="#posts">浏览文章 <svg viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div></section>
+<section class="wrap" id="posts">
+<div class="heading"><h2>最新文章</h2><div class="filters">{cats.map((c,i)=><button aria-pressed={i===0}>{c}</button>)}</div></div>
+<div class="grid">{posts.map(({id,data},i)=>
+<a class="card" data-category={data.category} href={url('/blog/'+id+'/')}>
+<div class="cover"><img src={url(data.heroImage)} alt="" loading={i<3?'eager':'lazy'}/></div>
+<div class="meta"><b>{data.category}</b> <DateLabel date={data.pubDate}/></div>
+<h3>{data.title}</h3><p>{data.description}</p></a>)}</div>
+</section>
+</Base>
+<script>
+const buttons=document.querySelectorAll('.filters button');
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+ document.querySelectorAll<HTMLElement>('.card').forEach(c=>c.hidden=i!==0&&c.dataset.category!==button.textContent);
+}));
+</script>

@@ -1,0 +1,51 @@
+---
+import {url} from "../url";
+import {AUTHOR,SITE_TITLE,SITE_DESCRIPTION} from '../consts';
+import {getCollection} from 'astro:content';
+import '../style.css';
+const {title,description=SITE_DESCRIPTION}=Astro.props;
+const posts=(await getCollection('blog')).sort((a,b)=>+b.data.pubDate- +a.data.pubDate);
+const links=[['/','首页'],['/archive/','归档'],['/about/','关于我']];
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title?title+' · ':''}{SITE_TITLE}</title>
+<meta name="description" content={description}/>
+<link rel="icon" href={url("/logo.svg")}/><link rel="alternate" type="application/rss+xml" href={url("/rss.xml")} title={SITE_TITLE}/>
+<script is:inline>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href={url("/")} class="brand"><img src={url("/logo.svg")} width="48" height="39" alt=""/>{SITE_TITLE}</a>
+<nav>{links.map(([href,name])=><a href={url(href)} aria-current={Astro.url.pathname===url(href)?'page':undefined}>{name}</a>)}</nav>
+<div class="tools">
+<button id="search" aria-label="搜索文章"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg></button>
+<button id="theme" aria-label="切换明暗主题"><svg viewBox="0 0 24 24"><path class="moon" d="M21 14A9.4 9.4 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+</div></div></header>
+<main><slot/></main>
+<footer class="wrap"><span>© {new Date().getFullYear()} {AUTHOR} · {SITE_TITLE}</span><a href={url("/rss.xml")}>RSS 订阅 ↗</a></footer>
+<dialog aria-label="搜索文章"><div class="query"><input type="search" placeholder="搜索文章、分类或关键词" aria-label="关键词" autofocus/><button aria-label="关闭搜索">×</button></div>
+{posts.map(({id,data,body})=><a class="result" href={url('/blog/'+id+'/')} data-key={[data.title,data.category,data.description,body].join(' ').toLowerCase()}>{data.title}<small>{data.category}</small></a>)}
+<p hidden>没有找到相关文章，试试其他关键词。</p></dialog>
+<script>
+const modal=document.querySelector('dialog')!;
+const input=modal.querySelector('input')!;
+document.querySelector('#search')!.addEventListener('click',()=>{modal.showModal();input.focus()});
+modal.querySelector('button')!.onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal)modal.close()};
+input.oninput=()=>{
+ let count=0;
+ modal.querySelectorAll<HTMLElement>('.result').forEach(el=>{
+ el.hidden=!el.dataset.key!.includes(input.value.trim().toLowerCase());
+ if(!el.hidden)count++;
+ });
+ modal.querySelector('p')!.hidden=count>0;
+};
+document.querySelector('#theme')!.addEventListener('click',()=>{
+ const dark=document.documentElement.classList.toggle('dark');
+ try{localStorage.theme=dark?'dark':'light'}catch{}
+});
+</script>
+</body></html>

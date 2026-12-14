@@ -1,0 +1,10 @@
+---
+import {url} from "../url";
+import Base from '../layouts/Base.astro';
+import {getCollection} from 'astro:content';
+import DateLabel from '../components/FormattedDate.astro';
+const posts=(await getCollection('blog')).sort((a,b)=>+b.data.pubDate- +a.data.pubDate);
+const years=[...new Set(posts.map(p=>p.data.pubDate.getUTCFullYear()))];
+---
+<Base title="归档"><div class="narrow"><div class="eyebrow">ARCHIVE</div><h1>文章归档</h1>
+{years.map(y=><section><h2>{y}</h2>{posts.filter(p=>p.data.pubDate.getUTCFullYear()===y).map(({id,data})=><a class="row" href={url('/blog/'+id+'/')}><DateLabel date={data.pubDate}/>{data.title}<small>{data.category}</small></a>)}</section>)}</div></Base>

@@ -1,0 +1,9 @@
+---
+import {url} from "../url";
+import Base from '../layouts/Base.astro';
+import {AUTHOR,SITE_TITLE} from '../consts';
+---
+<Base title="关于我"><article class="narrow"><div class="eyebrow">ABOUT ME</div><h1>你好，我是{AUTHOR}。</h1><img class="wide" src={url("/0.webp")} alt="山间日落与湖畔木屋"/>
+<p>欢迎来到「{SITE_TITLE}」。我喜欢沿着地图上的细线散步，随身带一本能塞进口袋的笔记本。走累了，就找一家窗边有座位的小店，写几行字。</p>
+<p>这里收着旅途中的见闻、读书时折起的书页，还有那些过了很久仍然记得的平常日子。</p>
+<a class="back" href={url("/archive/")}>去看看我的文章 →</a></article></Base>
